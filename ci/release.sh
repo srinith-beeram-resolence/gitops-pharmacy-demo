@@ -7,7 +7,7 @@ fault=${INJECT_FAULT:-false}
 tag="$(git rev-parse --short HEAD)-${BUILD_NUMBER:-$(date +%s)}"
 [ "$fault" = true ] && tag="$tag-faulty"
 
-docker build -t "$image:$tag" --build-arg VERSION="$tag" --build-arg INJECT_FAULT="$fault" app
+docker build --load -t "$image:$tag" --build-arg VERSION="$tag" --build-arg INJECT_FAULT="$fault" app
 docker run --rm -e INJECT_FAULT=false "$image:$tag" python -m unittest -v
 cid=$(docker run -d "$image:$tag"); trap 'docker rm -f "$cid" >/dev/null' EXIT
 sleep 2
