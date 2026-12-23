@@ -3,12 +3,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p evidence; exec > >(tee evidence/0-incident.log) 2>&1
-docker build -q -t pharmacy:local app
-kind load docker-image pharmacy:local --name gitops
+docker build -q -t localhost/pharmacy:local app
+kind load docker-image localhost/pharmacy:local --name gitops
 kubectl create namespace incident
 k() { kubectl -n incident "$@"; }
-release() {   # what Git held: the old 5 second timeout
-  sed 's/image: pharmacy$/image: pharmacy:local/; s/value: "30"/value: "5"/' deploy/deployment.yaml | k apply -f -
+release() {
+  sed \
+    -e 's|image: pharmacy$|image: localhost/pharmacy:local|' \
+    -e 's|value: "30"|value: "5"|' \
+    deploy/deployment.yaml | k apply -f -
+
   k rollout status deploy/pharmacy --timeout=120s
 }
 order() {
