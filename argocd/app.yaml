@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata: {name: pharmacy, namespace: argocd}
+spec:
+  sourceRepos: ["https://github.com/srinith-beeram-resolence/gitops-pharmacy-demo.git"]
+  destinations: [{server: "https://kubernetes.default.svc", namespace: pharmacy}]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: pharmacy, namespace: argocd}
+spec:
+  project: pharmacy
+  source:
+    repoURL: https://github.com/srinith-beeram-resolence/gitops-pharmacy-demo.git
+    targetRevision: main
+    path: deploy
+  destination: {server: "https://kubernetes.default.svc", namespace: pharmacy}
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}

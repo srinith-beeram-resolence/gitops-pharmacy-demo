@@ -1,0 +1,10 @@
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages: [RequestReceived]
+rules:
+  - level: RequestResponse        # everything the emergency account does
+    userGroups: [emergency]
+  - level: Metadata               # every write to the application, by anyone
+    verbs: [create, update, patch, delete, deletecollection]
+    namespaces: [pharmacy]
+  - level: None

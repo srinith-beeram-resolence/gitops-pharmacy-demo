@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: Namespace
+metadata: {name: pharmacy}
+---
+# Engineers: read only
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: engineers-view}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view}
+subjects: [{apiGroup: rbac.authorization.k8s.io, kind: Group, name: engineers}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: read-argo, namespace: argocd}
+rules:
+  - {apiGroups: [argoproj.io], resources: [applications], verbs: [get, list, watch]}
+  - {apiGroups: [""], resources: [events], verbs: [get, list, watch]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: engineers-read-argo, namespace: argocd}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: read-argo}
+subjects: [{apiGroup: rbac.authorization.k8s.io, kind: Group, name: engineers}]
+---
+# Emergency: edit the app namespace, and pause/resume this one Argo CD application
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: emergency-edit, namespace: pharmacy}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: edit}
+subjects: [{apiGroup: rbac.authorization.k8s.io, kind: Group, name: emergency}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: pause-sync, namespace: argocd}
+rules:
+  - {apiGroups: [argoproj.io], resources: [applications], resourceNames: [pharmacy], verbs: [get, patch]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: emergency-pause-sync, namespace: argocd}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: pause-sync}
+subjects: [{apiGroup: rbac.authorization.k8s.io, kind: Group, name: emergency}]

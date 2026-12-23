@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pharmacy
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: pharmacy}
+  template:
+    metadata:
+      labels: {app: pharmacy}
+    spec:
+      containers:
+        - name: pharmacy
+          image: pharmacy
+          ports: [{containerPort: 8080}]
+          env:
+            - {name: ORDER_TIMEOUT_SECONDS, value: "30"}   # the Friday fix, now recorded
+            - {name: SUPPLIER_LATENCY_SECONDS, value: "8"}
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 128Mi}

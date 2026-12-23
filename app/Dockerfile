@@ -1,0 +1,8 @@
+FROM python:3.13-slim
+WORKDIR /app
+COPY server.py test_server.py ./
+ARG VERSION=dev
+ARG INJECT_FAULT=false
+ENV VERSION=$VERSION INJECT_FAULT=$INJECT_FAULT PYTHONDONTWRITEBYTECODE=1
+USER 10001
+CMD ["python", "server.py"]
