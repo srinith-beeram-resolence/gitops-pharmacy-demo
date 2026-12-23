@@ -13,7 +13,7 @@ pipeline {
             git config user.name jenkins
             git config user.email jenkins@example.invalid
             git config credential.helper '!f() { echo "username=$GIT_USER"; echo "password=$GIT_TOKEN"; }; f'
-            echo "$GIT_TOKEN" | docker login ghcr.io -u "$GIT_USER" --password-stdin
+            echo "$GIT_TOKEN" | podman login ghcr.io -u "$GIT_USER" --password-stdin
             INJECT_FAULT="$INJECT_FAULT" ci/release.sh
           '''
         }
