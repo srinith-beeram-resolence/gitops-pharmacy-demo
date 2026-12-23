@@ -5,4 +5,4 @@ resources: [deployment.yaml, service.yaml]
 images:
   - name: pharmacy
     newName: ghcr.io/srinith-beeram-resolence/pharmacy
-    newTag: f026c72-49
+    newTag: 13f02b4-50
