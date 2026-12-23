@@ -1,3 +1,4 @@
+// add
 // Jenkins has registry and Git credentials, and deliberately NO kubeconfig.
 pipeline {
     agent any
